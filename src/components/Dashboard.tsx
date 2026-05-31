@@ -1,129 +1,154 @@
-import { ArrowUpRight, TrendingUp, Users, Store, Map } from 'lucide-react';
+import { TrendingUp, Users, Store, Map, Home, BarChart2, Clock, FileText, Star, Settings } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-const mockChartData = [
-  { name: '2024.1Q', roi: 4 },
-  { name: '2024.2Q', roi: 5.5 },
-  { name: '2024.3Q', roi: 5.0 },
-  { name: '2024.4Q', roi: 7.2 },
-  { name: '2025.1Q', roi: 8.5 },
-  { name: '2025.2Q', roi: 10.1 },
-  { name: '2025.3Q', roi: 12.0 },
-];
-
 export default function Dashboard({ onReset, data }: { onReset: () => void, data: any }) {
+  const result = data.analysisResult || {
+    success_rate: 0,
+    kpi: { attractiveness: 0, floating_pop: 0, tourist_demand: 0, competition: 0 },
+    report: '분석 결과가 없습니다.'
+  };
+
+  const mockChartData = [
+    { name: '1월', roi: Math.max(0, result.success_rate - 20) },
+    { name: '2월', roi: Math.max(0, result.success_rate - 15) },
+    { name: '3월', roi: Math.max(0, result.success_rate - 5) },
+    { name: '4월', roi: Math.max(0, result.success_rate - 10) },
+    { name: '5월', roi: Math.max(0, result.success_rate - 2) },
+    { name: '6월', roi: result.success_rate },
+  ];
+  const sidebarIcons = [
+    { icon: <Home size={20} />, active: true },
+    { icon: <BarChart2 size={20} />, active: false },
+    { icon: <Clock size={20} />, active: false },
+    { icon: <FileText size={20} />, active: false },
+    { icon: <Star size={20} />, active: false },
+    { icon: <Settings size={20} />, active: false },
+  ];
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xl)' }}>
-      {/* Header Area */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <div>
-          <button 
-            onClick={onReset} 
-            style={{ background: 'none', color: 'var(--muted)', fontSize: '14px', marginBottom: '16px', padding: 0 }}
-          >
-            ← 새로운 조건 검색
+    <div className="card-light" style={{ position: 'relative', zIndex: 10, width: '100%', display: 'flex', padding: 0, overflow: 'hidden' }}>
+      
+      {/* Inner Sidebar */}
+      <div style={{ width: '80px', borderRight: '1px solid var(--hairline)', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '32px 0', gap: '24px', backgroundColor: '#fafafa' }}>
+        {sidebarIcons.map((item, idx) => (
+          <button key={idx} style={{
+            width: '44px',
+            height: '44px',
+            borderRadius: '12px',
+            backgroundColor: item.active ? 'var(--primary)' : 'transparent',
+            color: item.active ? 'white' : 'var(--muted)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            border: 'none',
+            cursor: 'pointer',
+            transition: 'all 0.2s'
+          }}>
+            {item.icon}
           </button>
-          <h2 style={{ fontSize: '32px', marginBottom: '8px' }}>
-            <span style={{ color: 'var(--primary)' }}>{data.location}</span>에서 <span style={{ color: 'var(--primary)' }}>{data.industry}</span> 창업 시 생존 리포트
-          </h2>
-          <p style={{ color: 'var(--muted)', fontSize: '16px' }}>
-            입력하신 자본금 {data.capital}을 기준으로 LSTM 모델이 예측한 결과입니다.
-          </p>
-        </div>
+        ))}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: 'var(--spacing-lg)' }}>
+      {/* Main Content Area */}
+      <div style={{ flex: 1, padding: '32px', display: 'flex', flexDirection: 'column', gap: '32px' }}>
         
-        {/* Main Content: Map & Chart */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
-          {/* Map Placeholder */}
-          <div className="card-dark" style={{ height: '400px', padding: 0, overflow: 'hidden', position: 'relative' }}>
-            <div style={{ position: 'absolute', top: '16px', left: '16px', zIndex: 10, background: 'var(--surface-elevated-dark)', padding: '8px 16px', borderRadius: 'var(--rounded-md)' }}>
-              <span style={{ color: 'var(--on-dark)', fontWeight: 600 }}>Web-GIS 상권 지도 (Placeholder)</span>
-            </div>
-            {/* Fake Map Background */}
-            <div style={{ width: '100%', height: '100%', background: 'linear-gradient(45deg, #181a20, #2b3139)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Map size={48} color="var(--muted-strong)" opacity={0.5} />
-            </div>
-          </div>
-
-          {/* Trend Chart */}
-          <div className="card-dark" style={{ height: '300px' }}>
-            <h3 style={{ fontSize: '18px', marginBottom: 'var(--spacing-md)' }}>3년 뒤 예상 수익률(ROI) 트렌드</h3>
-            <div style={{ height: '220px', width: '100%' }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={mockChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--hairline-on-dark)" vertical={false} />
-                  <XAxis dataKey="name" stroke="var(--muted)" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="var(--muted)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(val) => `${val}%`} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: 'var(--surface-elevated-dark)', border: 'none', borderRadius: 'var(--rounded-md)', color: 'var(--on-dark)' }}
-                    itemStyle={{ color: 'var(--trading-up)', fontWeight: 600, fontFamily: 'var(--font-mono)' }}
-                  />
-                  <Line type="monotone" dataKey="roi" stroke="var(--trading-up)" strokeWidth={3} dot={{ r: 4, fill: 'var(--surface-elevated-dark)', stroke: 'var(--trading-up)', strokeWidth: 2 }} activeDot={{ r: 6, fill: 'var(--trading-up)' }} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-
-        {/* Sidebar: Metrics & GPT Report */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
-          
-          {/* Main KPI Card */}
-          <div className="card-dark" style={{ border: '1px solid var(--primary)', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', top: 0, left: 0, width: '4px', height: '100%', backgroundColor: 'var(--primary)' }}></div>
-            <div style={{ color: 'var(--muted)', fontSize: '14px', marginBottom: '8px' }}>예상 최고 ROI (3년차)</div>
-            <div className="number-font" style={{ fontSize: '48px', fontWeight: 700, color: 'var(--primary)', lineHeight: 1 }}>
-              12.0<span style={{ fontSize: '24px' }}>%</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--trading-up)', marginTop: '8px', fontSize: '14px', fontWeight: 500 }}>
-              <TrendingUp size={16} /> 제주 전체 상위 15% 수준
-            </div>
-          </div>
-
-          {/* Sub KPIs */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--spacing-sm)' }}>
-            <div className="card-dark" style={{ padding: 'var(--spacing-md)' }}>
-              <Users size={20} color="var(--muted-strong)" style={{ marginBottom: '8px' }} />
-              <div style={{ color: 'var(--muted)', fontSize: '12px' }}>일 평균 유동인구</div>
-              <div className="number-font" style={{ fontSize: '20px', fontWeight: 600, color: 'var(--on-dark)', marginTop: '4px' }}>14,230<span style={{ fontSize: '14px', color: 'var(--muted)', fontWeight: 400 }}>명</span></div>
-            </div>
-            <div className="card-dark" style={{ padding: 'var(--spacing-md)' }}>
-              <Store size={20} color="var(--muted-strong)" style={{ marginBottom: '8px' }} />
-              <div style={{ color: 'var(--muted)', fontSize: '12px' }}>주변 동일 업종</div>
-              <div className="number-font" style={{ fontSize: '20px', fontWeight: 600, color: 'var(--on-dark)', marginTop: '4px' }}>24<span style={{ fontSize: '14px', color: 'var(--muted)', fontWeight: 400 }}>곳</span></div>
-            </div>
-          </div>
-
-          {/* GPT Report Area */}
-          <div className="card-dark" style={{ flex: 1 }}>
-            <h3 style={{ fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: 'var(--spacing-md)' }}>
-              <div style={{ width: '24px', height: '24px', borderRadius: '4px', background: 'var(--surface-elevated-dark)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                ✨
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <h2 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '4px', color: 'var(--muted-strong)' }}>
+              종합 성공 가능성
+            </h2>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: '12px' }}>
+              <div className="number-font" style={{ fontSize: '48px', fontWeight: 800, color: 'var(--primary)', lineHeight: 1 }}>
+                {result.success_rate}<span style={{ fontSize: '20px', fontWeight: 600, color: 'var(--muted)' }}>/100</span>
               </div>
-              AI 종합 컨설팅 리포트
-            </h3>
-            <div style={{ 
-              color: 'var(--body)', 
-              fontSize: '14px', 
-              lineHeight: 1.7, 
-              backgroundColor: 'var(--surface-elevated-dark)', 
-              padding: '16px', 
-              borderRadius: 'var(--rounded-lg)',
-              border: '1px solid var(--hairline-on-dark)'
-            }}>
-              <p style={{ marginBottom: '12px' }}>
-                해당 상권({data.location})은 관광객 비중이 높아 초기 권리금 회수율이 우수한 편입니다. 특히 {data.industry} 업종은 오후 시간대(14:00~18:00) 유동 인구의 구매 전환율이 타 지역 대비 22% 높습니다.
-              </p>
-              <p>
-                입력하신 자본금 {data.capital} 내에서 15평형 매장 임대가 가능하나, 주변 경쟁 강도가 '높음'이므로 차별화된 마케팅 전략이 요구됩니다. 3년 내 폐업 확률은 18%로 제주도 평균(35%) 대비 매우 안정적입니다.
-              </p>
+              <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
+                <span style={{ color: 'var(--muted)', fontSize: '14px', fontWeight: 500 }}>상위 28%</span>
+                <span style={{ color: 'var(--trading-up)', fontSize: '14px', fontWeight: 600 }}>↗ 상승 추세</span>
+              </div>
             </div>
           </div>
-
+          <div style={{ textAlign: 'right' }}>
+            <button onClick={onReset} style={{ background: 'var(--surface-hover)', padding: '8px 16px', borderRadius: '8px', color: 'var(--muted-strong)', fontSize: '14px', fontWeight: 600, border: '1px solid var(--hairline)' }}>
+              <MapPin size={14} style={{ display: 'inline', marginRight: '4px' }} /> {data.location} {data.industry} ▾
+            </button>
+            <div style={{ width: '120px', height: '120px', position: 'relative', marginTop: '16px', marginLeft: 'auto' }}>
+              {/* Circular Progress Placeholder */}
+              <svg viewBox="0 0 100 100" style={{ transform: 'rotate(-90deg)' }}>
+                <circle cx="50" cy="50" r="40" stroke="var(--hairline)" strokeWidth="12" fill="none" />
+                <circle cx="50" cy="50" r="40" stroke="var(--primary)" strokeWidth="12" fill="none" strokeDasharray="251.2" strokeDashoffset="45" strokeLinecap="round" />
+              </svg>
+              <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <span className="number-font" style={{ fontSize: '24px', fontWeight: 800 }}>{result.success_rate}%</span>
+                <span style={{ fontSize: '10px', color: 'var(--muted)', fontWeight: 600 }}>성공 가능성</span>
+              </div>
+            </div>
+          </div>
         </div>
+
+        {/* KPI Row */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
+          {[
+            { label: '상권 매력도', val: result.kpi.attractiveness, trend: 'var(--trading-up)' },
+            { label: '유동 인구', val: result.kpi.floating_pop, trend: 'var(--primary)' },
+            { label: '관광 수요', val: result.kpi.tourist_demand, trend: '#a855f7' },
+            { label: '경쟁 강도 (낮을수록 치열)', val: result.kpi.competition, trend: '#f59e0b' }
+          ].map((kpi, i) => (
+            <div key={i} style={{ padding: '16px', borderRadius: '12px', border: '1px solid var(--hairline)', background: 'var(--surface)' }}>
+              <div style={{ color: 'var(--muted-strong)', fontSize: '13px', fontWeight: 600 }}>{kpi.label}</div>
+              <div className="number-font" style={{ fontSize: '24px', fontWeight: 800, color: 'var(--ink)', lineHeight: 1, marginTop: '8px' }}>
+                {kpi.val}<span style={{ fontSize: '14px', color: 'var(--muted)' }}>/100</span>
+              </div>
+              <div style={{ marginTop: '12px', height: '4px', width: '100%', background: 'var(--hairline)', borderRadius: '2px', overflow: 'hidden' }}>
+                 <div style={{ height: '100%', width: `${kpi.val}%`, background: kpi.trend, borderRadius: '2px' }}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Trend Chart */}
+        <div style={{ border: '1px solid var(--hairline)', borderRadius: '12px', padding: '24px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: 700 }}>{data.location} 상권 트렌드</h3>
+            <span style={{ color: 'var(--muted)', fontSize: '13px', fontWeight: 500, border: '1px solid var(--hairline)', padding: '4px 12px', borderRadius: '6px' }}>최근 6개월 ▾</span>
+          </div>
+          <div style={{ height: '200px', width: '100%' }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={mockChartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--hairline)" vertical={false} />
+                <XAxis dataKey="name" stroke="var(--muted)" fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke="var(--muted)" fontSize={12} tickLine={false} axisLine={false} />
+                <Tooltip 
+                  contentStyle={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border-strong)', borderRadius: '8px' }}
+                  itemStyle={{ color: 'var(--primary)', fontWeight: 600, fontFamily: 'var(--font-mono)' }}
+                />
+                <Line type="monotone" dataKey="roi" stroke="var(--primary)" strokeWidth={3} dot={{ r: 4, fill: '#fff', stroke: 'var(--primary)', strokeWidth: 2 }} activeDot={{ r: 6, fill: 'var(--primary)' }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* GPT Report Area */}
+        <div style={{ 
+          color: 'var(--body)', 
+          fontSize: '15px', 
+          lineHeight: 1.6, 
+          backgroundColor: '#f8fafc', 
+          padding: '24px', 
+          borderRadius: '12px',
+        }}>
+          <h3 style={{ fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', color: 'var(--primary)' }}>
+            <span>✨</span> AI 분석 리포트
+          </h3>
+          <div style={{ whiteSpace: 'pre-wrap' }}>
+            {result.report}
+          </div>
+        </div>
+
       </div>
     </div>
   )
+}
+
+function MapPin(props: any) {
+  return <svg xmlns="http://www.w3.org/2000/svg" width={props.size} height={props.size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>;
 }
